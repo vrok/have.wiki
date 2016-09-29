@@ -85,6 +85,37 @@ It all relies on the `Generable` interface and the `CodeChunk` struct (it's very
 
 Generics are mostly implemented, things that are missing are mentioned in the first blog post (I'll expand on it when I'm a bit less busy).
 
+### Variable overshadowing
+
+There is no `:=` at the moment. My current idea is this: `var` would always declare a new variable, unless marked with a keyword or some special character (and overshadowing of local variables would be forbidden).
+
+So this would declare 2 new variables:
+```
+var x, err = SomeFunc()
+```
+
+This would cause a compile error:
+```
+var err error
+if true {
+    var x, err = SomeFunc() // Overshadowing is forbidden
+}
+```
+
+And this would re-use `err`:
+```
+var err error
+if true {
+    var x, some_keyword err = SomeFunc()
+}
+```
+
+I have no idea what `some_keyword` could be. I was also thinking about using a character instead, maybe `~`, or `_`, but I find both rather ugly. But I think it would solve the overshadowing issue, though.
+
+Other ideas are welcome.
+
+### Error handling
+
 Error handling is probably the second big thing we should tackle. I don't have any concrete plan yet, but I see 3 issues that we could try to solve:
 
 1. error handling in Go often requires a lot of repetitive code
