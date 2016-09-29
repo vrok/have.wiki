@@ -4,9 +4,9 @@ OK, so there's no specification, but I don't really know how the language will l
 
 However, I do know what role Have should have:
 
-1 easy for Go devs to pick up (if in doubt, do as it's done in Go)
-2 interoperable with Go (it should be convenient to call Go from Have, and the other way too)
-3 fix Go quirks that people often complain about (generics, error handling, weird corner cases in the syntax, etc)
+1. easy for Go devs to pick up (if in doubt, do as it's done in Go)
+2. interoperable with Go (it should be convenient to call Go from Have, and the other way too)
+3. fix Go quirks that people often complain about (generics, error handling, weird corner cases in the syntax, etc)
 
 I don't have anything against adding features that are beyond the scope of these three points, but they are the priority.
 
@@ -87,9 +87,9 @@ Generics are mostly implemented, things that are missing are mentioned in the fi
 
 Error handling is probably the second big thing we should tackle. I don't have any concrete plan yet, for there are 3 issues I see that we could try to solve:
 
-1 error handling in Go often requires a lot of repetitive code
-2 errors can be (too) easily ignored
-3 it's easy to lose information about the source/context of error when it travels through the stack
+1. error handling in Go often requires a lot of repetitive code
+2. errors can be (too) easily ignored
+3. it's easy to lose information about the source/context of error when it travels through the stack
 
 I don't want to do any revolution here, like implementing exceptions or optional/maybe types. There's nothing bad in them per se, but I don't see a way to do it without harming interoperability with Go.
 
