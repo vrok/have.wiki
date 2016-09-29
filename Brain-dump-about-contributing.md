@@ -1,6 +1,6 @@
-Sorry for the chaos in this document, I'm having other things going on right now and I don't have too much spare time these days. Things should get back to normal in a week (or two).
+_Sorry for the chaos in this document, I'm having other things going on right now and I don't have too much spare time these days. Things should get back to normal in a week (or two)._
 
-OK, so there's no specification, but I don't really know how the language will look like. I think that we could be writing the spec gradually while the language will be crystallising. Right now, test cases are the closest thing to a specification that we have.
+OK, it would be useful to have a specification, but I don't know how the language will look like. I think that we could be writing the spec gradually while the language will be crystallising. Right now, test cases are the closest thing to a specification that we have.
 
 However, I do know what role Have should have:
 
@@ -12,10 +12,10 @@ I don't have anything against adding features that are beyond the scope of these
 
 ## Missing stuff from Go
 
-I published Have in a weird moment, when a significant amount of code has been written, but lots of things don't work yet. There is a number of Go features that haven't been implemented in Have yet. Here's a dump from my TODO list:
+I published Have in a moment when a significant amount of code has been written, but lots of things don't work yet. There is a number of Go features that haven't been implemented in Have yet. Here's a dump from my TODO list:
 
 - select statement
-- expressions aren't checked for addressability when it's required (Have lets bad code through, which then fails on in Go compiler)
+- expressions aren't checked for addressability when it's required (Have lets bad code through, which then is rejected by Go compiler)
 - multiline comments (but we're in the process of switching from indents to braces, so it will change anyway, don't bother about this now)
 - constants - we can "cheat", and use Go's `constant` package to process it (similarly to Have's lexer, which uses Go's `scanner` to parse literals)
 - iota
@@ -34,23 +34,23 @@ The compilation chain consists of 4 stages:
 - type checking (`typer.go`)
 - code generation (`generator.go`)
 
-In general, a stage should be aware of the stages that follow it. So type checker code shouldn't call or use values from the generator code, parser shouldn't use anything from both type checker and generator, and so on. Right now it's all thrown into a single package, but it should be split into four packages (Go does the same), and we don't want to have dependency loops.
+In general, a stage should not be aware of the stages that follow it. So type checker code shouldn't call or use the generator code, parser shouldn't use anything from both type checker and generator, and so on. Currently it's all thrown into a single package, but it should be split into four packages (Go does it), and we don't want to have dependency loops when it comes to it.
 
 ### Just before type checker
 
-Now something about `package.go`, that orchestrates it. Code in a package is divided into statements, and statements can depend on each other. For example:
+Now something about `package.go` that orchestrates the compilation. Code in a package is divided into statements, and statements can depend on each other. For example:
 ```
 var b = a + 1
 var a float64 = 1
 ```
 
-There are two `var` statements, the first one depends on the second one (because `b` is initialised using `a`). It means that type checker needs to check the second statement before the first one, otherwise it won't know what is the type of `a`, and won't be able to infer the type of `b`.
+There are two `var` statements, the first one depends on the second one (because `b` is initialised using `a`). It means that type checker needs to check the second statement before the first one, otherwise it won't know what is the type of `a`, and if `a + 1` makes sense.
 
-To do this, every statement has 2 lists attached to it after parsing, one with things it depends on, and one with things it provides. Using that information, top-level statements in a package are topologically sorted (see `topoSort()` in `package.go`), and then they can go to type checker.
+To do this, every statement has 2 lists attached after parsing, one with things it depends on, and one with things it provides. Using that information, top-level statements in a package are topologically sorted (see `topoSort()` in `package.go`), and then they can go to type checker.
 
 ### Type checker
 
-Type checker is all about two interfaces: `TypedExpr` and `ExprToProcess` (huh, I should change its name). The former has just one method, type checker just calls it for every statement. And there are some lengthy comments in the latter:
+Type checker is all about two interfaces: `TypedExpr` and `ExprToProcess` (huh, I should change this name). The former has just one method, type checker just calls it for every statement. And there are some lengthy comments in the latter:
 
 ```
 type TypedExpr interface {
@@ -85,13 +85,13 @@ It all relies on the `Generable` interface and the `CodeChunk` struct (it's very
 
 Generics are mostly implemented, things that are missing are mentioned in the first blog post (I'll expand on it when I'm a bit less busy).
 
-Error handling is probably the second big thing we should tackle. I don't have any concrete plan yet, for there are 3 issues I see that we could try to solve:
+Error handling is probably the second big thing we should tackle. I don't have any concrete plan yet, but I see 3 issues that we could try to solve:
 
 1. error handling in Go often requires a lot of repetitive code
 2. errors can be (too) easily ignored
 3. it's easy to lose information about the source/context of error when it travels through the stack
 
-I don't want to do any revolution here, like implementing exceptions or optional/maybe types. There's nothing bad in them per se, but I don't see a way to do it without harming interoperability with Go.
+I don't want to do any revolution here, like implementing full-fledged exceptions or optional types. There's nothing bad in them per se, but I don't see a way to do it without harming interoperability with Go (of course I might be wrong).
 
 For issue #1, we could implement something I call watchers. A watcher is attached to a variable (or a number of them), and it's a block of code that is executed when the variable's value changes.
 
@@ -121,6 +121,6 @@ func Bla():
     return nil
 ```
 
-There is one important thing, however. It wouldn't be possible to let a variable with a watcher "escape", so it wouldn't be possible to get it's address or use it in a closure (but it shouldn't be a problem for errors).
+There is one important thing, however. It wouldn't be possible to let a variable with a watcher "escape", so it wouldn't be possible to get its address or use it in a closure (but it shouldn't be a problem for errors).
 
 It's just an idea though, I'm open to other proposals.
