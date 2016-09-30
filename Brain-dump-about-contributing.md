@@ -44,7 +44,7 @@ var b = a + 1
 var a float64 = 1
 ```
 
-There are two `var` statements, the first one depends on the second one (because `b` is initialised using `a`). It means that type checker needs to check the second statement before the first one, otherwise it won't know what is the type of `a`, and if `a + 1` makes sense.
+There are two `var` statements, the first one depends on the second one (because `b` is initialised using `a`). It means that type checker needs to check the second statement before the first one, otherwise it won't know what the type of `a` is, and hence whether `a + 1` makes sense.
 
 To do this, every statement has 2 lists attached after parsing, one with things it depends on, and one with things it provides. Using that information, top-level statements in a package are topologically sorted (see `topoSort()` in `package.go`), and then they can go to type checker.
 
