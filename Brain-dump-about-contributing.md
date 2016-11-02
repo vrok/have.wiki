@@ -1,5 +1,3 @@
-_Sorry for the chaos in this document, I'm having other things going on right now and I don't have too much spare time these days. Things should get back to normal in a week (or two)._
-
 OK, it would be useful to have a specification, but I don't know how the language will look like yet. I think that we could be writing the spec gradually while the language will be crystallising. Right now, test cases are the closest thing to a specification that we have.
 
 However, I do know what role Have should have:
